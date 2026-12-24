@@ -10,6 +10,8 @@ function HomeContent() {
   const [todayDayNumber, setTodayDayNumber] = useState(0);
   const [viewingDay, setViewingDay] = useState<number | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [isChristmasSeason, setIsChristmasSeason] = useState(false);
+  const [isGiftOpen, setIsGiftOpen] = useState(false);
 
   useEffect(() => {
     // Calculate the number of days since the reference date
@@ -19,11 +21,14 @@ function HomeContent() {
     // Reset hours to compare only dates
     today.setHours(0, 0, 0, 0);
     referenceDate.setHours(0, 0, 0, 0);
+    const christmasStart = new Date(2026, 11, 24);
+    const christmasEnd = new Date(2027, 0, 6);
 
     const msPerDay = 24 * 60 * 60 * 1000;
     const days = Math.round((today.getTime() - referenceDate.getTime()) / msPerDay);
     const todayNum = Math.max(0, days);
     setTodayDayNumber(todayNum);
+    setIsChristmasSeason(today >= christmasStart && today <= christmasEnd);
 
     // Check for ?day= query param
     const dayParam = searchParams.get('day');
@@ -40,6 +45,21 @@ function HomeContent() {
 
     setMounted(true);
   }, [searchParams]);
+
+  useEffect(() => {
+    if (!isGiftOpen) {
+      return;
+    }
+
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        setIsGiftOpen(false);
+      }
+    };
+
+    window.addEventListener('keydown', closeOnEscape);
+    return () => window.removeEventListener('keydown', closeOnEscape);
+  }, [isGiftOpen]);
 
   if (!mounted) {
     return null;
@@ -156,7 +176,25 @@ function HomeContent() {
           </a>
         </div>
 
-        <FlowerGenerator key={dayNumber} dayNumber={dayNumber} size={300} />
+        {isChristmasSeason ? (
+          <div className="christmas-flower-wrap">
+            <span className="christmas-flake christmas-flake-one" aria-hidden="true">❄</span>
+            <span className="christmas-flake christmas-flake-two" aria-hidden="true">✦</span>
+            <span className="christmas-flake christmas-flake-three" aria-hidden="true">❄</span>
+            <button
+              type="button"
+              className="christmas-flower-button"
+              onClick={() => setIsGiftOpen(true)}
+              aria-label="Toca la flor para abrir tu regalo de Navidad"
+            >
+              <FlowerGenerator key={dayNumber} dayNumber={dayNumber} size={300} />
+              <span className="christmas-gift-badge" aria-hidden="true">🎁</span>
+            </button>
+            <p className="christmas-flower-hint">Toca la flor para abrir tu regalo 🎁</p>
+          </div>
+        ) : (
+          <FlowerGenerator key={dayNumber} dayNumber={dayNumber} size={300} />
+        )}
 
         <div className="quote-container">
           <blockquote className="quote">
@@ -177,6 +215,49 @@ function HomeContent() {
           Te amo Ruth.
         </p>
       </div>
+
+      {isGiftOpen && isChristmasSeason && (
+        <div
+          className="gift-modal-backdrop"
+          onClick={(event) => {
+            if (event.target === event.currentTarget) {
+              setIsGiftOpen(false);
+            }
+          }}
+        >
+          <section
+            className="gift-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="gift-modal-title"
+            aria-describedby="gift-modal-message"
+          >
+            <button
+              type="button"
+              className="gift-modal-close"
+              onClick={() => setIsGiftOpen(false)}
+              aria-label="Cerrar regalo"
+              autoFocus
+            >
+              ×
+            </button>
+            <div className="gift-modal-icon" aria-hidden="true">🎁</div>
+            <p className="gift-modal-eyebrow">Un regalo para ti</p>
+            <h2 id="gift-modal-title">¡Feliz Navidad, Ruth!</h2>
+            <p id="gift-modal-message" className="gift-modal-message">
+              Mi mejor regalo eres tú. Gracias por llenar mis días de amor y alegría.
+              Te amo, hoy y siempre. ✨
+            </p>
+            <button
+              type="button"
+              className="gift-modal-button"
+              onClick={() => setIsGiftOpen(false)}
+            >
+              Gracias 💝
+            </button>
+          </section>
+        </div>
+      )}
 
       <style jsx>{`
         .container {
@@ -258,6 +339,178 @@ function HomeContent() {
           font-weight: 500;
         }
 
+        @keyframes christmasTwinkle {
+          from { opacity: 0.55; transform: scale(0.85) rotate(-8deg); }
+          to { opacity: 1; transform: scale(1.12) rotate(8deg); }
+        }
+
+        @keyframes giftWiggle {
+          0%, 88%, 100% { transform: rotate(0); }
+          92% { transform: rotate(-9deg); }
+          96% { transform: rotate(9deg); }
+        }
+
+        @keyframes giftPopIn {
+          from { opacity: 0; transform: translateY(10px) scale(0.94); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .christmas-flower-wrap {
+          position: relative;
+          width: fit-content;
+          margin: 0 auto;
+        }
+
+        .christmas-flower-button {
+          position: relative;
+          display: block;
+          padding: 0;
+          border: 0;
+          background: transparent;
+          cursor: pointer;
+          -webkit-tap-highlight-color: transparent;
+        }
+
+        .christmas-flower-button:focus-visible {
+          outline: 3px solid #b91c1c;
+          outline-offset: 6px;
+          border-radius: 50%;
+        }
+
+        .christmas-gift-badge {
+          position: absolute;
+          top: 28px;
+          right: 12px;
+          display: grid;
+          width: 48px;
+          height: 48px;
+          place-items: center;
+          border: 2px solid rgba(255, 255, 255, 0.9);
+          border-radius: 50%;
+          background: linear-gradient(145deg, #fff, #fef3c7);
+          box-shadow: 0 6px 18px rgba(127, 29, 29, 0.18);
+          font-size: 1.6em;
+          animation: giftWiggle 2.5s ease-in-out infinite;
+        }
+
+        .christmas-flake {
+          position: absolute;
+          z-index: 1;
+          color: #60a5fa;
+          pointer-events: none;
+          animation: christmasTwinkle 2.4s ease-in-out infinite alternate;
+        }
+
+        .christmas-flake-one {
+          top: 48px;
+          left: 16px;
+          font-size: 1.5em;
+        }
+
+        .christmas-flake-two {
+          top: 112px;
+          right: -2px;
+          color: #d4a017;
+          font-size: 1.2em;
+          animation-delay: 0.7s;
+        }
+
+        .christmas-flake-three {
+          bottom: 72px;
+          left: 8px;
+          font-size: 1.1em;
+          animation-delay: 1.2s;
+        }
+
+        .christmas-flower-hint {
+          margin: -4px 0 0;
+          color: #9f1239;
+          font-size: 0.85em;
+          font-weight: 600;
+        }
+
+        .gift-modal-backdrop {
+          position: fixed;
+          z-index: 10;
+          inset: 0;
+          display: grid;
+          place-items: center;
+          padding: 20px;
+          background: rgba(15, 23, 42, 0.48);
+          backdrop-filter: blur(6px);
+          -webkit-backdrop-filter: blur(6px);
+          animation: fadeUp 0.2s ease-out;
+        }
+
+        .gift-modal {
+          position: relative;
+          width: min(100%, 420px);
+          padding: 38px 30px 30px;
+          border: 1px solid rgba(255, 255, 255, 0.85);
+          border-radius: 28px;
+          background: linear-gradient(155deg, #fffdf7, #fff1f2);
+          box-shadow: 0 24px 70px rgba(15, 23, 42, 0.25);
+          text-align: center;
+          animation: giftPopIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .gift-modal-close {
+          position: absolute;
+          top: 12px;
+          right: 14px;
+          width: 36px;
+          height: 36px;
+          border: 0;
+          border-radius: 50%;
+          background: rgba(148, 163, 184, 0.12);
+          color: #64748b;
+          font-size: 1.6em;
+          line-height: 1;
+          cursor: pointer;
+        }
+
+        .gift-modal-icon {
+          font-size: 3.5em;
+          line-height: 1.2;
+        }
+
+        .gift-modal-eyebrow {
+          margin-top: 10px;
+          color: #b45309;
+          font-size: 0.78em;
+          font-weight: 700;
+          letter-spacing: 1.5px;
+          text-transform: uppercase;
+        }
+
+        .gift-modal h2 {
+          margin-top: 8px;
+          color: #9f1239;
+          font-family: var(--font-playfair), serif;
+          font-size: 1.8em;
+        }
+
+        .gift-modal-message {
+          margin-top: 14px;
+          color: #475569;
+          font-family: var(--font-playfair), serif;
+          font-size: 1.1em;
+          line-height: 1.65;
+        }
+
+        .gift-modal-button {
+          margin-top: 24px;
+          padding: 11px 26px;
+          border: 0;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #be123c, #e11d48);
+          box-shadow: 0 8px 20px rgba(190, 18, 60, 0.2);
+          color: white;
+          font: inherit;
+          font-weight: 700;
+          cursor: pointer;
+        }
+
         .quote-container {
           margin: 40px 0 20px 0;
           padding: 0 20px;
@@ -320,6 +573,10 @@ function HomeContent() {
           
           .blob {
             filter: blur(50px);
+          }
+
+          .gift-modal {
+            padding: 36px 22px 26px;
           }
         }
       `}</style>
