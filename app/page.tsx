@@ -134,21 +134,6 @@ function HomeContent() {
               />
             ))}
           </div>
-          <div className="snow-landscape" aria-hidden="true">
-            <div className="snow-ground" />
-            <div className="snow-tree snow-tree-left snow-tree-small">
-              <i /><i /><i />
-            </div>
-            <div className="snow-tree snow-tree-left-mid">
-              <i /><i /><i />
-            </div>
-            <div className="snow-tree snow-tree-right-mid snow-tree-small">
-              <i /><i /><i />
-            </div>
-            <div className="snow-tree snow-tree-right">
-              <i /><i /><i />
-            </div>
-          </div>
         </>
       )}
 
@@ -214,6 +199,22 @@ function HomeContent() {
 
         {isChristmasSeason ? (
           <div className="christmas-flower-wrap">
+            <div className="christmas-forest" aria-hidden="true">
+              <div className="forest-snow" />
+              <div className="snow-tree forest-tree-left">
+                <i /><i /><i />
+                <span className="forest-gift gift-red" />
+                <span className="forest-gift gift-gold" />
+              </div>
+              <div className="snow-tree forest-tree-right">
+                <i /><i /><i />
+                <span className="forest-gift gift-blue" />
+                <span className="forest-gift gift-pink" />
+              </div>
+              <div className="snow-tree forest-tree-center">
+                <i /><i /><i />
+              </div>
+            </div>
             <span className="christmas-flake christmas-flake-one" aria-hidden="true">❄</span>
             <span className="christmas-flake christmas-flake-two" aria-hidden="true">✦</span>
             <span className="christmas-flake christmas-flake-three" aria-hidden="true">❄</span>
@@ -281,8 +282,10 @@ function HomeContent() {
             <p className="gift-modal-eyebrow">Un regalo para ti</p>
             <h2 id="gift-modal-title">¡Feliz Navidad, Ruth!</h2>
             <p id="gift-modal-message" className="gift-modal-message">
-              Mi mejor regalo eres tú. Gracias por llenar mis días de amor y alegría.
-              Te amo, hoy y siempre. ✨
+              Felices fiestas Ruth, espero que podais disfrutar de estas festividades en compañía de quienes más te aman.
+              Sé que las cosas no son perfectas y que estan siendo dias difíciles, espero que en estas dificultades
+              podais encontrar fortalezas para seguir juntos adelante. Por mi parte nada mas, decir que mi regalo eres tú,
+              nunca cambies Ruth. 🩵✨
             </p>
             <button
               type="button"
@@ -331,30 +334,34 @@ function HomeContent() {
           animation: snowfall var(--snow-duration) linear var(--snow-delay) infinite;
         }
 
-        .snow-landscape {
+        .christmas-forest {
           position: absolute;
           z-index: 0;
-          inset: 0;
-          overflow: hidden;
+          bottom: 36px;
+          left: 50%;
+          width: 480px;
+          height: 250px;
+          transform: translateX(-50%);
+          overflow: visible;
           pointer-events: none;
         }
 
-        .snow-ground {
+        .forest-snow {
           position: absolute;
-          right: -8%;
-          bottom: -52px;
-          left: -8%;
-          height: 130px;
-          border-radius: 50% 50% 0 0;
-          background: linear-gradient(180deg, rgba(255,255,255,0.96), #dfeaf0);
-          box-shadow: 0 -8px 24px rgba(148, 163, 184, 0.12);
+          right: 10%;
+          bottom: 8px;
+          left: 10%;
+          height: 38px;
+          border-radius: 50%;
+          background: rgba(248, 250, 252, 0.96);
+          box-shadow: 0 8px 18px rgba(148, 163, 184, 0.18);
         }
 
         .snow-tree {
           position: absolute;
-          bottom: 48px;
-          width: 108px;
-          height: 155px;
+          bottom: 28px;
+          width: 96px;
+          height: 190px;
           filter: drop-shadow(0 8px 8px rgba(51, 65, 85, 0.12));
         }
 
@@ -411,13 +418,62 @@ function HomeContent() {
           background: rgba(255,255,255,0.95);
         }
 
-        .snow-tree-left { left: 3%; bottom: 22px; }
-        .snow-tree-left-mid { left: 15%; bottom: 55px; transform: scale(0.72); opacity: 0.72; }
-        .snow-tree-right-mid { right: 15%; bottom: 55px; transform: scale(0.72); opacity: 0.72; }
-        .snow-tree-right { right: 3%; bottom: 22px; }
-        .snow-tree-small { transform: scale(0.82); }
-        .snow-tree-left-mid.snow-tree-small,
-        .snow-tree-right-mid.snow-tree-small { transform: scale(0.72); }
+        .forest-tree-left {
+          left: 6%;
+          transform: scale(0.92);
+        }
+
+        .forest-tree-right {
+          right: 6%;
+          transform: scale(0.92);
+        }
+
+        .forest-tree-center {
+          bottom: 35px;
+          left: 50%;
+          transform: translateX(-50%) scale(0.58);
+          opacity: 0.72;
+        }
+
+        .forest-gift {
+          position: absolute;
+          z-index: 4;
+          bottom: -2px;
+          width: 28px;
+          height: 24px;
+          border: 2px solid rgba(255,255,255,0.65);
+          border-radius: 3px;
+          box-shadow: 0 5px 8px rgba(51,65,85,0.16);
+        }
+
+        .forest-gift::before {
+          content: '';
+          position: absolute;
+          top: -2px;
+          bottom: -2px;
+          left: 50%;
+          width: 5px;
+          transform: translateX(-50%);
+          background: #fef3c7;
+        }
+
+        .forest-gift::after {
+          content: '';
+          position: absolute;
+          top: -8px;
+          left: 50%;
+          width: 16px;
+          height: 8px;
+          transform: translateX(-50%);
+          border: 3px solid #fef3c7;
+          border-bottom: 0;
+          border-radius: 10px 10px 0 0;
+        }
+
+        .gift-red { left: 18px; background: #be123c; }
+        .gift-gold { right: 10px; bottom: 2px; background: #d97706; transform: scale(0.82); }
+        .gift-blue { left: 12px; background: #2563eb; }
+        .gift-pink { right: 8px; bottom: 2px; background: #db2777; transform: scale(0.82); }
 
         @keyframes snowfall {
           0% { transform: translate3d(0, -20px, 0) rotate(0deg); }
@@ -517,6 +573,7 @@ function HomeContent() {
 
         .christmas-flower-button {
           position: relative;
+          z-index: 2;
           display: block;
           padding: 0;
           border: 0;
@@ -733,18 +790,10 @@ function HomeContent() {
             padding: 36px 22px 26px;
           }
 
-          .snow-tree-left,
-          .snow-tree-right {
-            transform: scale(0.62);
+          .christmas-forest {
+            width: 480px;
+            transform: translateX(-50%) scale(0.72);
             transform-origin: bottom center;
-          }
-
-          .snow-tree-left { left: -7%; }
-          .snow-tree-right { right: -7%; }
-
-          .snow-tree-left-mid,
-          .snow-tree-right-mid {
-            opacity: 0.45;
           }
         }
       `}</style>
