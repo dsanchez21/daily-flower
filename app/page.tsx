@@ -110,11 +110,47 @@ function HomeContent() {
     : undefined;
 
   return (
-    <main className="container" style={{ '--hue': mainHue } as React.CSSProperties}>
+    <main
+      className={isChristmasSeason ? 'container christmas-container' : 'container'}
+      style={{ '--hue': mainHue } as React.CSSProperties}
+    >
       {/* Dynamic Background Blobs */}
       <div className="blob blob-1"></div>
       <div className="blob blob-2"></div>
       <div className="blob blob-3"></div>
+
+      {isChristmasSeason && (
+        <>
+          <div className="snowfall" aria-hidden="true">
+            {Array.from({ length: 18 }, (_, index) => (
+              <span
+                key={index}
+                style={{
+                  '--snow-left': `${(index * 37 + 9) % 100}%`,
+                  '--snow-delay': `${-(index * 0.67) % 12}s`,
+                  '--snow-duration': `${8 + (index % 6)}s`,
+                  '--snow-size': `${4 + (index % 4)}px`,
+                } as React.CSSProperties}
+              />
+            ))}
+          </div>
+          <div className="snow-landscape" aria-hidden="true">
+            <div className="snow-ground" />
+            <div className="snow-tree snow-tree-left snow-tree-small">
+              <i /><i /><i />
+            </div>
+            <div className="snow-tree snow-tree-left-mid">
+              <i /><i /><i />
+            </div>
+            <div className="snow-tree snow-tree-right-mid snow-tree-small">
+              <i /><i /><i />
+            </div>
+            <div className="snow-tree snow-tree-right">
+              <i /><i /><i />
+            </div>
+          </div>
+        </>
+      )}
 
       {/* Glass Card */}
       <div className="content">
@@ -271,6 +307,124 @@ function HomeContent() {
           background-color: #f8fafc;
         }
 
+        .christmas-container {
+          background: linear-gradient(180deg, #eef7fb 0%, #f8fafc 68%, #dceaf1 100%);
+        }
+
+        .snowfall {
+          position: absolute;
+          z-index: 0;
+          inset: 0;
+          overflow: hidden;
+          pointer-events: none;
+        }
+
+        .snowfall span {
+          position: absolute;
+          top: -20px;
+          left: var(--snow-left);
+          width: var(--snow-size);
+          height: var(--snow-size);
+          border-radius: 50%;
+          background: rgba(255, 255, 255, 0.92);
+          box-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+          animation: snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+        }
+
+        .snow-landscape {
+          position: absolute;
+          z-index: 0;
+          inset: 0;
+          overflow: hidden;
+          pointer-events: none;
+        }
+
+        .snow-ground {
+          position: absolute;
+          right: -8%;
+          bottom: -52px;
+          left: -8%;
+          height: 130px;
+          border-radius: 50% 50% 0 0;
+          background: linear-gradient(180deg, rgba(255,255,255,0.96), #dfeaf0);
+          box-shadow: 0 -8px 24px rgba(148, 163, 184, 0.12);
+        }
+
+        .snow-tree {
+          position: absolute;
+          bottom: 48px;
+          width: 108px;
+          height: 155px;
+          filter: drop-shadow(0 8px 8px rgba(51, 65, 85, 0.12));
+        }
+
+        .snow-tree::after {
+          content: '';
+          position: absolute;
+          bottom: 0;
+          left: 50%;
+          width: 12px;
+          height: 34px;
+          transform: translateX(-50%);
+          background: #6b4a35;
+          border-radius: 2px;
+        }
+
+        .snow-tree i {
+          position: absolute;
+          left: 50%;
+          width: 0;
+          height: 0;
+          transform: translateX(-50%);
+          border-right: 52px solid transparent;
+          border-bottom: 62px solid #315d50;
+          border-left: 52px solid transparent;
+        }
+
+        .snow-tree i:nth-child(1) {
+          bottom: 78px;
+          border-right-width: 34px;
+          border-bottom-width: 50px;
+          border-left-width: 34px;
+        }
+
+        .snow-tree i:nth-child(2) {
+          bottom: 48px;
+          border-right-width: 44px;
+          border-bottom-width: 58px;
+          border-left-width: 44px;
+        }
+
+        .snow-tree i:nth-child(3) {
+          bottom: 16px;
+        }
+
+        .snow-tree i::after {
+          content: '';
+          position: absolute;
+          top: -3px;
+          left: 50%;
+          width: 58%;
+          height: 9px;
+          transform: translateX(-50%);
+          border-radius: 50%;
+          background: rgba(255,255,255,0.95);
+        }
+
+        .snow-tree-left { left: 3%; bottom: 22px; }
+        .snow-tree-left-mid { left: 15%; bottom: 55px; transform: scale(0.72); opacity: 0.72; }
+        .snow-tree-right-mid { right: 15%; bottom: 55px; transform: scale(0.72); opacity: 0.72; }
+        .snow-tree-right { right: 3%; bottom: 22px; }
+        .snow-tree-small { transform: scale(0.82); }
+        .snow-tree-left-mid.snow-tree-small,
+        .snow-tree-right-mid.snow-tree-small { transform: scale(0.72); }
+
+        @keyframes snowfall {
+          0% { transform: translate3d(0, -20px, 0) rotate(0deg); }
+          50% { transform: translate3d(24px, 55vh, 0) rotate(180deg); }
+          100% { transform: translate3d(-12px, 110vh, 0) rotate(360deg); }
+        }
+
         .blob {
           position: absolute;
           filter: blur(80px);
@@ -309,7 +463,7 @@ function HomeContent() {
 
         .content {
           position: relative;
-          z-index: 1;
+          z-index: 2;
           background: rgba(255, 255, 255, 0.45);
           backdrop-filter: blur(24px);
           -webkit-backdrop-filter: blur(24px);
@@ -577,6 +731,20 @@ function HomeContent() {
 
           .gift-modal {
             padding: 36px 22px 26px;
+          }
+
+          .snow-tree-left,
+          .snow-tree-right {
+            transform: scale(0.62);
+            transform-origin: bottom center;
+          }
+
+          .snow-tree-left { left: -7%; }
+          .snow-tree-right { right: -7%; }
+
+          .snow-tree-left-mid,
+          .snow-tree-right-mid {
+            opacity: 0.45;
           }
         }
       `}</style>
