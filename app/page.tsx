@@ -122,16 +122,19 @@ function HomeContent() {
       {isChristmasSeason && (
         <>
           <div className="snowfall" aria-hidden="true">
-            {Array.from({ length: 18 }, (_, index) => (
+            {Array.from({ length: 44 }, (_, index) => (
               <span
                 key={index}
                 style={{
-                  '--snow-left': `${(index * 37 + 9) % 100}%`,
-                  '--snow-delay': `${-(index * 0.67) % 12}s`,
-                  '--snow-duration': `${8 + (index % 6)}s`,
-                  '--snow-size': `${4 + (index % 4)}px`,
+                  '--snow-left': `${(index * 29 + 7) % 100}%`,
+                  '--snow-delay': `${-(index * 0.43) % 16}s`,
+                  '--snow-duration': `${7 + (index % 8)}s`,
+                  '--snow-size': `${index % 5 === 0 ? 14 : 5 + (index % 4)}px`,
+                  '--snow-drift': `${(index % 2 === 0 ? 1 : -1) * (18 + (index % 5) * 8)}px`,
                 } as React.CSSProperties}
-              />
+              >
+                {index % 5 === 0 ? '❄' : ''}
+              </span>
             ))}
           </div>
         </>
@@ -211,9 +214,6 @@ function HomeContent() {
                 <span className="forest-gift gift-blue" />
                 <span className="forest-gift gift-pink" />
               </div>
-              <div className="snow-tree forest-tree-center">
-                <i /><i /><i />
-              </div>
             </div>
             <span className="christmas-flake christmas-flake-one" aria-hidden="true">❄</span>
             <span className="christmas-flake christmas-flake-two" aria-hidden="true">✦</span>
@@ -282,10 +282,12 @@ function HomeContent() {
             <p className="gift-modal-eyebrow">Un regalo para ti</p>
             <h2 id="gift-modal-title">¡Feliz Navidad, Ruth!</h2>
             <p id="gift-modal-message" className="gift-modal-message">
-              Felices fiestas Ruth, espero que podais disfrutar de estas festividades en compañía de quienes más te aman.
+              Feliceeees fieeeestas Ruuuuth, espero que podais disfrutar de estas festividades en compañía de quienes más te quieren.
               Sé que las cosas no son perfectas y que estan siendo dias difíciles, espero que en estas dificultades
-              podais encontrar fortalezas para seguir juntos adelante. Por mi parte nada mas, decir que mi regalo eres tú,
-              nunca cambies Ruth. 🩵✨
+              podais encontrar fortalezas para seguir juntos adelante. Esto es parte del regalo, a ver como te puedo dar lo otro, eso
+              ya lo gestionare por discord jajaja.
+              Por mi parte nada mas, sabes cuales son mis sentimientos y
+              siempre estaré a tu lado de la forma en la que sea. Te quiero mucho, nunca cambies Ruth. 🩵✨
             </p>
             <button
               type="button"
@@ -316,7 +318,7 @@ function HomeContent() {
 
         .snowfall {
           position: absolute;
-          z-index: 0;
+          z-index: 3;
           inset: 0;
           overflow: hidden;
           pointer-events: none;
@@ -331,7 +333,16 @@ function HomeContent() {
           border-radius: 50%;
           background: rgba(255, 255, 255, 0.92);
           box-shadow: 0 0 5px rgba(255, 255, 255, 0.7);
+          color: rgba(255,255,255,0.95);
+          font-size: var(--snow-size);
+          line-height: 1;
+          text-align: center;
+          text-shadow: 0 0 5px rgba(96,165,250,0.45);
           animation: snowfall var(--snow-duration) linear var(--snow-delay) infinite;
+        }
+
+        .snowfall span:empty {
+          background: rgba(255, 255, 255, 0.92);
         }
 
         .christmas-forest {
@@ -428,13 +439,6 @@ function HomeContent() {
           transform: scale(0.92);
         }
 
-        .forest-tree-center {
-          bottom: 35px;
-          left: 50%;
-          transform: translateX(-50%) scale(0.58);
-          opacity: 0.72;
-        }
-
         .forest-gift {
           position: absolute;
           z-index: 4;
@@ -477,8 +481,8 @@ function HomeContent() {
 
         @keyframes snowfall {
           0% { transform: translate3d(0, -20px, 0) rotate(0deg); }
-          50% { transform: translate3d(24px, 55vh, 0) rotate(180deg); }
-          100% { transform: translate3d(-12px, 110vh, 0) rotate(360deg); }
+          50% { transform: translate3d(var(--snow-drift), 55vh, 0) rotate(180deg); }
+          100% { transform: translate3d(12px, 110vh, 0) rotate(360deg); }
         }
 
         .blob {
