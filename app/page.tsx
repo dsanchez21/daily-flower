@@ -711,6 +711,21 @@ function HomeContent() {
           font-family: var(--font-playfair), serif;
           font-size: 1.1em;
           line-height: 1.65;
+          max-height: clamp(180px, 45vh, 360px);
+          overflow-y: auto;
+          overscroll-behavior: contain;
+          padding: 0 8px;
+          scrollbar-gutter: stable;
+          text-align: left;
+        }
+
+        .gift-modal-message::-webkit-scrollbar {
+          width: 6px;
+        }
+
+        .gift-modal-message::-webkit-scrollbar-thumb {
+          border-radius: 999px;
+          background: rgba(159, 18, 57, 0.35);
         }
 
         .gift-modal-button {
